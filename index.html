@@ -102,6 +102,26 @@
 </main>
 
 <script>
+  // The page finds every .user.js file in the "scripts" folder on GitHub by itself.
+  // Just upload a script there; nothing to edit here.
+  const GITHUB_USER = 'abhotline1';
+  const GITHUB_REPO = 'scripts';
+
+  // Backup list, used only if GitHub can't be reached (for example a web filter blocks it).
+  const BACKUP_LIST = [
+    'example.user.js',
+  ];
+
+  async function scriptFiles() {
+    try {
+      const r = await fetch(`https://api.github.com/repos/${GITHUB_USER}/${GITHUB_REPO}/contents/scripts`, { cache: 'no-store' });
+      const items = await r.json();
+      const names = items.filter((x) => x.type === 'file' && /\.user\.js$/i.test(x.name)).map((x) => x.name);
+      if (names.length) return names;
+    } catch (e) { /* fall back below */ }
+    return BACKUP_LIST;
+  }
+
   // ---- Tabs: pick the visitor's browser automatically ----
   const tabs = document.querySelectorAll('[data-tab]');
   function showTab(name) {
@@ -139,12 +159,14 @@
   async function load() {
     const list = document.getElementById('list');
     try {
-      const files = await (await fetch('scripts.json', { cache: 'no-store' })).json();
+      const files = await scriptFiles();
       const cards = await Promise.all(files.map(async (file) => {
         const url = 'scripts/' + file;
         let meta = { match: [] };
+        // If the header can't be read (offline, or a web filter blocks it), still show the Install button
         try { meta = parseHeader(await (await fetch(url, { cache: 'no-store' })).text()); } catch (e) { /* show basic card */ }
-        const title = el('h3', { textContent: meta.name || file },
+        const niceName = file.replace(/\.user\.js$/, '').replace(/[-_]+/g, ' ');
+        const title = el('h3', { textContent: meta.name || niceName },
           [meta.version ? el('span', { className: 'ver', textContent: 'v' + meta.version }) : null]);
         const info = el('div', {}, [
           title,
@@ -160,7 +182,7 @@
       list.replaceChildren(...cards);
       if (!cards.length) list.replaceChildren(el('li', { className: 'card', textContent: 'No scripts yet.' }));
     } catch (e) {
-      list.replaceChildren(el('li', { className: 'card error', textContent: 'Could not load the script list (scripts.json).' }));
+      list.replaceChildren(el('li', { className: 'card error', textContent: 'Could not show the script list.' }));
     }
   }
   load();

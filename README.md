@@ -3,8 +3,7 @@
 One page where friends install my userscripts in one click and get updates automatically.
 
 ```
-index.html            ← the install page (no editing needed)
-scripts.json          ← list of script files shown on the page
+index.html            ← the install page (finds your scripts by itself)
 scripts/
   example.user.js     ← example script (replace with your own)
 ```
@@ -17,7 +16,7 @@ scripts/
    - Choose **Public**. GitHub Pages on the free plan needs a public repo.
    - Click **Create repository**.
 3. **Upload the files**: on the new repo page click **uploading an existing file**, drag in
-   `index.html`, `scripts.json`, `README.md` and the `scripts` folder, then click **Commit changes**.
+   `index.html`, `README.md` and the `scripts` folder, then click **Commit changes**.
 4. **Turn on GitHub Pages**: repo **Settings** → **Pages** →
    under *Build and deployment* pick **Deploy from a branch**, branch **main**, folder **/ (root)** → **Save**.
 5. Wait 1–2 minutes. Your page is at:
@@ -34,14 +33,10 @@ scripts/
    ```
    The file name **must end in `.user.js`**. That's how Tampermonkey knows to offer the install.
 2. Upload it into the `scripts` folder on GitHub.
-3. Add its file name to `scripts.json`:
-   ```json
-   [
-     "example.user.js",
-     "my-new-script.user.js"
-   ]
-   ```
-   The page reads each script's name, description, version and sites from its header automatically.
+That's it. The page finds every `.user.js` file in the `scripts` folder by itself (give it 1–2 minutes),
+and reads each script's name, description, version and sites from its header.
+
+To take a script off the page, delete it from the `scripts` folder.
 
 ## Updating a script
 
@@ -54,7 +49,7 @@ GitHub Pages can take up to ~10 minutes to show a change.
 
 ## Removing the example
 
-Delete `scripts/example.user.js` and remove it from `scripts.json`.
+Delete `scripts/example.user.js` (and `scripts/dark-mode.user.js`) from the `scripts` folder.
 
 ## Good to know
 
