@@ -44,6 +44,27 @@
   .code-link { font-size: 14px; }
   .note { color: var(--muted); font-size: 14px; margin-top: 14px; }
   .error { color: #dc2626; }
+  .status { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; font-size: 15px; }
+  .status.ok { background: color-mix(in srgb, var(--ok) 14%, transparent); border: 1px solid var(--ok); }
+  .status.todo { background: color-mix(in srgb, #d97706 12%, transparent); border: 1px solid #d97706; }
+  .status .install { font-size: 14px; padding: 7px 14px; }
+  .setup-steps[hidden], .status[hidden], .linklike[hidden] { display: none; }
+  dialog { border: none; border-radius: 14px; padding: 0; max-width: 520px; width: calc(100% - 32px);
+    background: var(--card); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  .dlg { padding: 22px 24px; }
+  .dlg h3 { margin: 0 0 6px; font-size: 20px; }
+  .dlg .sub { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
+  .dlg ol { margin: 0 0 6px; padding-left: 22px; }
+  .dlg li { margin: 8px 0; }
+  .dlg .row { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .btn2 { background: transparent; border: 1px solid var(--line); color: var(--text); border-radius: 8px;
+    padding: 8px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .linklike { background: none; border: none; color: var(--accent); font: inherit; font-size: 14px;
+    cursor: pointer; padding: 0; text-decoration: underline; }
 </style>
 </head>
 <body>
@@ -53,6 +74,18 @@
 
   <h2>Step 1: One-time setup</h2>
   <div class="card">
+    <div id="status-ok" class="status ok" hidden>
+      <span>✅ <b>You're all set:</b> Tampermonkey is installed and working. Go to Step 2.</span>
+      <button class="linklike" id="show-setup" type="button">Show setup steps</button>
+    </div>
+    <div id="status-todo" class="status todo">
+      <span>⚠️ <b>Not set up yet</b>, or not checked. Follow the steps below, then install the
+        <b>Setup check</b> and reload this page. A green ✅ means you're ready.</span>
+      <div>
+        <a class="install" href="scripts/setup-check.user.js">Install setup check</a>
+      </div>
+    </div>
+    <div id="setup-steps" class="setup-steps">
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="chrome">Chrome</button>
       <button role="tab" data-tab="edge">Edge</button>
@@ -94,10 +127,27 @@
         <li>Open this page in Safari and tap <b>Install</b> on a script, then tap the Userscripts icon in the address bar to confirm.</li>
       </ol>
     </div>
+    </div>
   </div>
 
   <h2>Step 2: Install scripts</h2>
   <ul id="list"><li class="card">Loading scripts…</li></ul>
+  <dialog id="guide">
+    <div class="dlg">
+      <h3>First, a one-time setup</h3>
+      <p class="sub">To install <b id="guide-name">this script</b>, your browser needs the free <b>Tampermonkey</b> extension. It takes about 1 minute.</p>
+      <ol id="guide-steps"></ol>
+      <p class="hint">After the setup, come back and click <b>Install</b> again. Tampermonkey will show its own install screen.</p>
+      <div class="row">
+        <a id="guide-anyway" class="linklike" href="#">I already have Tampermonkey, install anyway</a>
+        <span>
+          <button id="guide-reload" class="btn2" type="button">I finished, reload</button>
+          <button id="guide-close" class="btn2" type="button">Close</button>
+        </span>
+      </div>
+    </div>
+  </dialog>
+
   <p class="note">Clicking <b>Install</b> opens Tampermonkey's install screen. Click <b>Install</b> there too. Updates come automatically about once a day.</p>
 </main>
 
@@ -133,6 +183,50 @@
   showTab(/iPhone|iPad/.test(ua) ? 'iphone' : /Android/.test(ua) ? 'android'
     : /Firefox\//.test(ua) ? 'firefox' : /Edg\//.test(ua) ? 'edge' : 'chrome');
 
+  // ---- Setup check: the "Setup check" userscript marks this page when Tampermonkey runs it ----
+  const CHECK_FILE = 'setup-check.user.js';
+  function showSetupStatus() {
+    const ok = document.documentElement.hasAttribute('data-userscripts-ok');
+    document.getElementById('status-ok').hidden = !ok;
+    document.getElementById('status-todo').hidden = ok;
+    document.getElementById('setup-steps').hidden = ok;
+  }
+  document.getElementById('show-setup').addEventListener('click', () => {
+    document.getElementById('setup-steps').hidden = false;
+    document.getElementById('show-setup').hidden = true;
+  });
+  // ---- Install buttons: without Tampermonkey, guide the visitor instead of showing raw code ----
+  const isReady = () => document.documentElement.hasAttribute('data-userscripts-ok');
+  const guide = document.getElementById('guide');
+  function openGuide(name, href) {
+    // Use the steps for the visitor's browser (the selected tab), plus a final step for the setup check
+    const panel = document.querySelector('[data-panel]:not([hidden]) ol');
+    const steps = document.getElementById('guide-steps');
+    steps.innerHTML = panel ? panel.innerHTML : '';
+    if (!/iPhone|iPad/.test(navigator.userAgent)) {
+      const li = document.createElement('li');
+      li.innerHTML = 'Click <a href="scripts/setup-check.user.js"><b>Install setup check</b></a> and confirm in Tampermonkey. ' +
+        'Then reload this page: a green ✅ at the top means you\'re ready.';
+      steps.append(li);
+    }
+    document.getElementById('guide-name').textContent = name || 'this script';
+    document.getElementById('guide-anyway').href = href;
+    guide.showModal();
+  }
+  document.getElementById('guide-close').addEventListener('click', () => guide.close());
+  document.getElementById('guide-reload').addEventListener('click', () => location.reload());
+  guide.addEventListener('click', (e) => { if (e.target === guide) guide.close(); }); // click outside closes
+  document.getElementById('list').addEventListener('click', (e) => {
+    const a = e.target.closest('a.install');
+    if (!a || isReady()) return; // ready: let Tampermonkey take the link as usual
+    e.preventDefault();
+    openGuide(a.dataset.name, a.href);
+  });
+
+  document.addEventListener('userscripts-ok', showSetupStatus);
+  showSetupStatus();
+  setTimeout(showSetupStatus, 1500); // the userscript may start a moment after the page
+
   // ---- Script list: read each script's own header so the page never goes stale ----
   function parseHeader(src) {
     const block = (src.match(/==UserScript==([\s\S]*?)==\/UserScript==/) || [])[1] || '';
@@ -159,7 +253,7 @@
   async function load() {
     const list = document.getElementById('list');
     try {
-      const files = await scriptFiles();
+      const files = (await scriptFiles()).filter((f) => f !== CHECK_FILE); // the checker lives in Step 1
       const cards = await Promise.all(files.map(async (file) => {
         const url = 'scripts/' + file;
         let meta = { match: [] };
@@ -173,9 +267,11 @@
           meta.description ? el('p', { textContent: meta.description }) : null,
           meta.match.length ? el('div', { className: 'meta', textContent: 'Works on: ' + sitesFrom(meta.match) }) : null,
         ]);
+        const installBtn = el('a', { className: 'install', href: url, textContent: 'Install' });
+        installBtn.dataset.name = meta.name || niceName;
         const actions = el('div', { className: 'actions' }, [
           el('a', { className: 'code-link', href: url, textContent: 'View code', target: '_blank', rel: 'noopener' }),
-          el('a', { className: 'install', href: url, textContent: 'Install' }),
+          installBtn,
         ]);
         return el('li', { className: 'card script' }, [info, actions]);
       }));
