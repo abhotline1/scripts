@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Scripts</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --text: #1d2330; --muted: #5b6475; --line: #e3e6ec;
+    --accent: #2563eb; --accent-text: #fff; --ok: #15803d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #12151b; --card: #1b2029; --text: #e7eaf0; --muted: #9aa3b5; --line: #2b3240;
+      --accent: #4f8bff; --accent-text: #fff; --ok: #4ade80; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 18px 64px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  h2 { font-size: 18px; margin: 36px 0 12px; }
+  .lead { color: var(--muted); margin: 0; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tabs button { border: 1px solid var(--line); background: transparent; color: var(--text);
+    padding: 6px 14px; border-radius: 999px; font: inherit; font-size: 14px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .panel ol { margin: 0; padding-left: 22px; }
+  .panel li { margin: 6px 0; }
+  .panel[hidden] { display: none; }
+  a { color: var(--accent); }
+  code { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-size: 14px; }
+  #list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .script { display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .script h3 { margin: 0; font-size: 17px; }
+  .script p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+  .meta { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .ver { display: inline-block; font-size: 12px; border: 1px solid var(--line); border-radius: 999px;
+    padding: 0 8px; margin-left: 6px; color: var(--muted); vertical-align: middle; }
+  .actions { display: flex; gap: 10px; align-items: center; }
+  .install { background: var(--accent); color: var(--accent-text); text-decoration: none;
+    padding: 9px 18px; border-radius: 8px; font-weight: 600; white-space: nowrap; }
+  .install:hover { filter: brightness(1.1); }
+  .code-link { font-size: 14px; }
+  .note { color: var(--muted); font-size: 14px; margin-top: 14px; }
+  .error { color: #dc2626; }
+</style>
+</head>
+<body>
+<main>
+  <h1>My Scripts</h1>
+  <p class="lead">One-click install. Updates arrive automatically.</p>
+
+  <h2>Step 1: One-time setup</h2>
+  <div class="card">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="chrome">Chrome</button>
+      <button role="tab" data-tab="edge">Edge</button>
+      <button role="tab" data-tab="firefox">Firefox</button>
+      <button role="tab" data-tab="android">Android</button>
+      <button role="tab" data-tab="iphone">iPhone</button>
+    </div>
+
+    <div class="panel" data-panel="chrome">
+      <ol>
+        <li>Install <a href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo" target="_blank" rel="noopener">Tampermonkey from the Chrome Web Store</a>.</li>
+        <li>Right-click the Tampermonkey icon (puzzle-piece menu) → <b>Manage extension</b>.</li>
+        <li>Turn on <b>Allow User Scripts</b>. On older Chrome versions, turn on <b>Developer mode</b> at <code>chrome://extensions</code> instead.</li>
+      </ol>
+    </div>
+    <div class="panel" data-panel="edge" hidden>
+      <ol>
+        <li>Install <a href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjjpkcgjdbgefihjhkpdnmmhaand" target="_blank" rel="noopener">Tampermonkey from Edge Add-ons</a>.</li>
+        <li>Open <code>edge://extensions</code> and turn on <b>Developer mode</b> (left side).</li>
+      </ol>
+    </div>
+    <div class="panel" data-panel="firefox" hidden>
+      <ol>
+        <li>Install <a href="https://addons.mozilla.org/firefox/addon/tampermonkey/" target="_blank" rel="noopener">Tampermonkey from Firefox Add-ons</a>.</li>
+        <li>That's it. No extra switch is needed.</li>
+      </ol>
+    </div>
+    <div class="panel" data-panel="android" hidden>
+      <ol>
+        <li>Install <b>Firefox</b> from the Play Store. Chrome on Android can't run scripts.</li>
+        <li>In Firefox, open this page, then go to menu → <b>Extensions</b> (or Add-ons) → find <b>Tampermonkey</b> → <b>Add</b>.</li>
+        <li>Come back to this page and tap <b>Install</b> on a script.</li>
+      </ol>
+    </div>
+    <div class="panel" data-panel="iphone" hidden>
+      <ol>
+        <li>Install the free <b>Userscripts</b> app from the App Store.</li>
+        <li>Go to Settings → Safari → Extensions → <b>Userscripts</b> → turn it on and allow it on all websites.</li>
+        <li>Open this page in Safari and tap <b>Install</b> on a script, then tap the Userscripts icon in the address bar to confirm.</li>
+      </ol>
+    </div>
+  </div>
+
+  <h2>Step 2: Install scripts</h2>
+  <ul id="list"><li class="card">Loading scripts…</li></ul>
+  <p class="note">Clicking <b>Install</b> opens Tampermonkey's install screen. Click <b>Install</b> there too. Updates come automatically about once a day.</p>
+</main>
+
+<script>
+  // ---- Tabs: pick the visitor's browser automatically ----
+  const tabs = document.querySelectorAll('[data-tab]');
+  function showTab(name) {
+    tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.tab === name)));
+    document.querySelectorAll('[data-panel]').forEach((p) => { p.hidden = p.dataset.panel !== name; });
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => showTab(t.dataset.tab)));
+  const ua = navigator.userAgent;
+  showTab(/iPhone|iPad/.test(ua) ? 'iphone' : /Android/.test(ua) ? 'android'
+    : /Firefox\//.test(ua) ? 'firefox' : /Edg\//.test(ua) ? 'edge' : 'chrome');
+
+  // ---- Script list: read each script's own header so the page never goes stale ----
+  function parseHeader(src) {
+    const block = (src.match(/==UserScript==([\s\S]*?)==\/UserScript==/) || [])[1] || '';
+    const meta = { match: [] };
+    for (const line of block.split('\n')) {
+      const m = line.match(/^\s*\/\/\s*@(\S+)\s+(.+?)\s*$/);
+      if (!m) continue;
+      if (m[1] === 'match' || m[1] === 'include') meta.match.push(m[2]);
+      else if (!(m[1] in meta)) meta[m[1]] = m[2];
+    }
+    return meta;
+  }
+  function sitesFrom(patterns) {
+    const hosts = patterns.map((p) => (p.match(/^\*?[a-z*]*:\/\/([^/]+)/i) || [])[1] || p)
+      .map((h) => (h === '*' ? 'all websites' : h.replace(/^\*\./, '')));
+    return [...new Set(hosts)].join(', ');
+  }
+  function el(tag, props, children) {
+    const e = Object.assign(document.createElement(tag), props || {});
+    (children || []).forEach((c) => c && e.append(c));
+    return e;
+  }
+
+  async function load() {
+    const list = document.getElementById('list');
+    try {
+      const files = await (await fetch('scripts.json', { cache: 'no-store' })).json();
+      const cards = await Promise.all(files.map(async (file) => {
+        const url = 'scripts/' + file;
+        let meta = { match: [] };
+        try { meta = parseHeader(await (await fetch(url, { cache: 'no-store' })).text()); } catch (e) { /* show basic card */ }
+        const title = el('h3', { textContent: meta.name || file },
+          [meta.version ? el('span', { className: 'ver', textContent: 'v' + meta.version }) : null]);
+        const info = el('div', {}, [
+          title,
+          meta.description ? el('p', { textContent: meta.description }) : null,
+          meta.match.length ? el('div', { className: 'meta', textContent: 'Works on: ' + sitesFrom(meta.match) }) : null,
+        ]);
+        const actions = el('div', { className: 'actions' }, [
+          el('a', { className: 'code-link', href: url, textContent: 'View code', target: '_blank', rel: 'noopener' }),
+          el('a', { className: 'install', href: url, textContent: 'Install' }),
+        ]);
+        return el('li', { className: 'card script' }, [info, actions]);
+      }));
+      list.replaceChildren(...cards);
+      if (!cards.length) list.replaceChildren(el('li', { className: 'card', textContent: 'No scripts yet.' }));
+    } catch (e) {
+      list.replaceChildren(el('li', { className: 'card error', textContent: 'Could not load the script list (scripts.json).' }));
+    }
+  }
+  load();
+</script>
+</body>
+</html>
