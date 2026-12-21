@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Zing downloader
+// @name         Zing downloaders
 // @namespace    zing-hls-downloader
-// @version      2.5
+// @version      2.6
 // @description  Adds a download button next to every song on zingmusic.app (and in the player bar). Saves as .mp3 (or .zip when it can't be MP3).
 // @match        https://zingmusic.app/*
 // @run-at       document-start
